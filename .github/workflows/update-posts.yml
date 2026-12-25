@@ -1,0 +1,34 @@
+name: 更新最新文章
+
+on:
+  schedule:
+    # 台灣時間每天 06:17
+    - cron: "17 22 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-posts
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: 更新 README
+        run: python3 scripts/update_posts.py
+
+      - name: 有變動時提交
+        run: |
+          if git diff --quiet -- README.md; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: 更新最新文章清單"
+          git push
